@@ -1,0 +1,432 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Formulario · Impulsa Ideas</title>
+<link rel="icon" type="image/png" href="/favicon.png"><meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+/* Layout: one narrow column of numbered "brief" sections; plan choice at the top unlocks Marca/Total sections; sticky progress bar. */
+:root{
+  --ink:#0A0B2E; --vi:#3A2BFF; --co:#D4105A; --li:#C8FF2E; --cr:#FBF8F2;
+  --bg:#FBF8F2; --card:#FFFFFF; --fg:#0A0B2E; --muted:#5B5D7A; --line:#E3E0EE;
+  --field:#FFFFFF; --soft:#EFEDFF; --accent:#3A2BFF; --onaccent:#FFFFFF; --hi:#C8FF2E; --onhi:#0A0B2E; --err:#D4105A;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Geist", "Segoe UI", system-ui, sans-serif;
+  --serif:"Instrument Serif", Georgia, serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0B2E; --card:#12143D; --fg:#F3F1FA; --muted:#A4A6C8; --line:#272A5C; --field:#0E1036; --soft:#1D1F55; --accent:#7C70FF; --onaccent:#0A0B2E; --err:#FF5C93; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A0B2E; --card:#12143D; --fg:#F3F1FA; --muted:#A4A6C8; --line:#272A5C; --field:#0E1036; --soft:#1D1F55; --accent:#7C70FF; --onaccent:#0A0B2E; --err:#FF5C93; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+header.hero{padding-block:40px 28px;display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 4px var(--soft)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.03;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
+.lead{color:var(--muted);max-width:60ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.meta span{border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.track{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.pct{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg);min-width:3.5ch;text-align:right}
+
+section.sec{padding-block:36px 8px;display:grid;gap:22px;border-bottom:1px dashed var(--line)}
+.sec-h{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline}
+.num{font-family:var(--serif);font-size:40px;line-height:1;color:var(--accent)}
+.sec-h h2{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.015em;margin:0}
+.sec-h p{grid-column:2;margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--hi);color:var(--onhi);border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:3px}
+
+.f{display:grid;gap:7px;min-width:0}
+.f > label, .f > .lbl{font-weight:600;font-size:15px}
+.req{color:var(--err);margin-left:2px}
+.hint{font-size:13px;color:var(--muted);margin-top:-3px}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .15s}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-block;border:1.5px solid var(--line);background:var(--field);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;transition:all .15s;user-select:none}
+.chip input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.chip input:focus-visible + span{box-shadow:0 0 0 3px var(--soft);border-color:var(--accent)}
+.f.bad input,.f.bad select,.f.bad textarea{border-color:var(--err)}
+.f.bad .chips span{border-color:var(--err)}
+.errmsg{font-size:13px;color:var(--err);display:none}
+.f.bad .errmsg{display:block}
+
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.plan{position:relative;display:grid;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:16px;cursor:pointer;transition:border-color .15s,transform .15s}
+.plan input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.plan:hover{transform:translateY(-2px)}
+.plan .pn{font-family:var(--display);font-weight:800;font-size:18px}
+.plan .pp{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.plan .pd{font-size:13px;color:var(--muted)}
+.plan:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.plan:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.plan .ck{position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line)}
+.plan:has(input:checked) .ck{background:var(--hi);border-color:var(--hi)}
+
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.consent input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.actions{padding-block:28px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,.btn{font:inherit;font-weight:600;font-size:15px;border-radius:999px;padding:13px 22px;cursor:pointer;border:1.5px solid transparent;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.primary{background:var(--accent);color:var(--onaccent)}
+.primary:hover{filter:brightness(1.08)}
+.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.hi{background:var(--hi);color:var(--onhi)}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.saved{font-size:13px;color:var(--muted)}
+
+.done{margin-top:32px;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:22px;display:grid;gap:14px}
+.done h3{font-family:var(--display);font-size:22px;margin:0}
+.done ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+.done pre{margin:0;max-height:300px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace}
+.contact{font-size:14px;color:var(--muted)}
+.contact b{color:var(--fg);user-select:all}
+.errsum{color:var(--err);font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div class="wrap">
+  <header class="hero">
+    <a class="brand" href="/" style="text-decoration:none;color:inherit"><span class="dot"></span>Impulsa Ideas</a>
+    <h1>Cuéntanos tu idea <em>para impulsarla bien</em></h1>
+    <p class="lead"><b>¡Gracias por tu compra!</b> Con estas respuestas armamos tu informe a la medida. Mientras más concreto seas, más certero será el resultado. No hay respuestas malas: si algo no lo sabes todavía, escríbelo así.</p>
+    <div class="meta"><span>12 a 20 minutos</span><span>Se guarda en tu navegador mientras escribes</span><span>Campos con <b style="color:var(--err)">*</b> son obligatorios</span></div>
+  </header>
+
+  <div class="done" id="payment-gate" role="status">
+    <h3>Verificando tu pago</h3>
+    <p class="contact" id="payment-gate-message">Estamos confirmando el estado de tu orden con Mercado Pago.</p>
+    <button type="button" class="ghost" id="retry-verification" hidden>Volver a comprobar</button>
+  </div>
+
+  <div class="bar" id="progress-bar" hidden><div class="bar-in"><span>Avance</span><div class="track"><div class="fill" id="fill"></div></div><span class="pct" id="pct">0%</span></div></div>
+
+  <form id="form" novalidate hidden></form>
+
+  <div class="done" id="done" hidden>
+    <h3>¡Listo! Último paso: envíanos tus respuestas</h3>
+    <ol>
+      <li>Toca <b>Enviar por WhatsApp</b> (se abre con tus respuestas escritas), o</li>
+      <li>Toca <b>Copiar respuestas</b> y pégalas en un correo.</li>
+    </ol>
+    <p class="contact" id="contact"></p>
+    <p class="contact">Tu plazo de entrega comienza cuando recibimos tus respuestas.</p>
+    <div class="actions" style="padding:0">
+      <a class="btn hi" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button type="button" class="primary" id="copy">Copiar respuestas</button>
+      <span class="saved" id="copymsg" role="status"></span>
+    </div>
+    <pre id="out" tabindex="0"></pre>
+  </div>
+  <footer class="ftr">
+    <p><b>Impulsa Ideas</b> · <a href="mailto:contacto@impulsaideas.cl">contacto@impulsaideas.cl</a> · <a href="https://wa.me/56932810359" target="_blank" rel="noopener">+56 9 3281 0359</a></p>
+    <p class="soc"><a href="https://www.instagram.com/impulsaideas.cl" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@impulsaideas.cl" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/profile.php?id=61596876760087" target="_blank" rel="noopener">Facebook</a> · <a href="/">impulsaideas.cl</a></p>
+  </footer>
+</div>
+<style>.ftr{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}.ftr p{margin:6px 0}.ftr a{color:var(--muted)}.ftr a:hover{color:var(--accent)}</style>
+
+<script>
+/* === Configura aquí tus datos de contacto === */
+const WHATSAPP = "56932810359";            // ej: "56912345678" (sin +). Vacío = el cliente elige el contacto.
+const EMAIL = "contacto@impulsaideas.cl";
+
+
+const PLANS = [
+  {v:"primer", n:"Primer Impulso", p:"$49.900", d:"Evalúa tu idea: análisis, canales de venta y plan de primeros pasos."},
+  {v:"marca",  n:"Impulso Marca",  p:"$97.900", d:"Todo lo anterior + nombre, slogan, logo, colores y base publicitaria."},
+  {v:"total",  n:"Impulso Total",  p:"$119.900", d:"Todo lo anterior + estudio comercial, finanzas y plan de lanzamiento."}
+];
+const opt = s => s.split("|");
+
+const SECTIONS = [
+ {t:"Tus datos y tu plan", s:"Para saber a quién le enviamos el informe y qué incluye.", f:[
+  {id:"plan", type:"plan", l:"¿Qué plan contrataste?", req:1},
+  {row:[
+   {id:"nombre", type:"text", l:"Nombre y apellido", req:1, ph:"Camila Rojas"},
+   {id:"email", type:"email", l:"Correo donde recibirás el informe", req:1, ph:"camila@correo.cl"}]},
+  {row:[
+   {id:"whatsapp", type:"tel", l:"WhatsApp", req:1, ph:"+56 9 1234 5678"},
+   {id:"comuna", type:"text", l:"Comuna y región", req:1, ph:"Ñuñoa, RM"}]},
+  {id:"pedido", type:"text", l:"N° de pedido o comprobante de pago", h:"Opcional, nos ayuda a ubicar tu compra más rápido.", ph:"Ej: #1045"},
+  {id:"origen", type:"radio", l:"¿Cómo nos conociste?", o:opt("Instagram|TikTok|Facebook|Google|Recomendación|Otro")}
+ ]},
+ {t:"Tu idea", s:"Lo esencial: qué es y por qué existe.", f:[
+  {id:"idea_nombre", type:"text", l:"Nombre de tu idea o negocio (aunque sea provisorio)", ph:"Ej: Dulce Raíz"},
+  {id:"idea", type:"textarea", l:"Describe tu idea como se la contarías a un amigo", req:1, ph:"Ej: Quiero vender tortas sin azúcar a pedido para personas que cuidan su alimentación, con despacho en Santiago oriente."},
+  {row:[
+   {id:"tipo", type:"radio", l:"¿Qué vas a vender?", req:1, o:opt("Producto|Servicio|Ambos")},
+   {id:"rubro", type:"select", l:"Rubro", req:1, o:opt("Alimentos y bebidas|Moda y accesorios|Belleza y estética|Salud y bienestar|Educación y cursos|Tecnología y apps|Hogar y decoración|Mascotas|Servicios profesionales|Turismo y eventos|Construcción y oficios|Arte y artesanía|Otro")}]},
+  {id:"problema", type:"textarea", l:"¿Qué problema o necesidad resuelve?", req:1, ph:"Ej: Es difícil encontrar pastelería rica y sin azúcar; las opciones son caras o poco sabrosas."},
+  {id:"diferencia", type:"textarea", l:"¿Qué te hace distinto de lo que ya existe?", ph:"Ej: Recetas propias, endulzadas con fruta, y pedidos por WhatsApp en 24 horas."},
+  {id:"etapa", type:"radio", l:"¿En qué etapa estás?", req:1, o:opt("Solo es una idea|Estoy probando o haciendo prototipos|Ya vendo un poco|Negocio funcionando, quiero crecer")},
+  {id:"experiencia", type:"textarea", l:"¿Qué experiencia tienes en este rubro?", ph:"Ej: Trabajé 3 años en una pastelería y hago tortas para cumpleaños de conocidos."}
+ ]},
+ {t:"Tu cliente", s:"A quién le vas a vender. Esto define canales, precio y mensaje.", f:[
+  {id:"cliente", type:"textarea", l:"Describe a tu cliente ideal", req:1, ph:"Ej: Mujeres de 30 a 50 años, trabajan, cuidan su salud, viven en Providencia, Ñuñoa o Las Condes."},
+  {id:"tipo_cliente", type:"radio", l:"¿Le vendes a personas o a empresas?", req:1, o:opt("Personas|Empresas|Ambos")},
+  {id:"edad", type:"check", l:"Rango de edad principal", o:opt("Menos de 18|18 a 24|25 a 34|35 a 44|45 a 54|55 o más|Todas las edades")},
+  {id:"nivel", type:"radio", l:"Nivel de precio que busca tu cliente", o:opt("Económico|Precio medio|Premium|No lo sé aún")},
+  {id:"hoy", type:"textarea", l:"¿Cómo resuelve hoy tu cliente ese problema?", ph:"Ej: Compra en supermercado o pastelerías grandes, o simplemente no come postre."}
+ ]},
+ {t:"Competencia y referentes", s:"Saber quién más está en el juego evita partir de cero.", f:[
+  {id:"competencia", type:"textarea", l:"Competidores que conozcas (nombres, links o Instagram)", ph:"Ej: @pasteleriax, www.tortasfit.cl"},
+  {id:"referentes", type:"textarea", l:"Negocios que admiras o te inspiran, de cualquier rubro", ph:"Ej: Me gusta cómo comunica @marcaY y el orden de su web."},
+  {id:"mejorar", type:"textarea", l:"¿Qué no te gusta de lo que existe hoy?", ph:"Ej: Precios muy altos y demoras en la entrega."}
+ ]},
+ {t:"Precio y costos", s:"Aproximado está perfecto. Si no lo sabes, marca esa opción.", f:[
+  {row:[
+   {id:"precio", type:"text", l:"Precio de venta que imaginas", ph:"Ej: $18.000 la torta"},
+   {id:"costo", type:"text", l:"Costo aproximado de producirlo", ph:"Ej: $7.000 en ingredientes"}]},
+  {id:"conoce_costos", type:"radio", l:"¿Qué tan claros tienes tus costos?", req:1, o:opt("Los tengo calculados|Tengo una idea general|No los conozco")},
+  {id:"cobro", type:"check", l:"¿Cómo cobrarías?", o:opt("Pago único|Suscripción mensual|Por hora o sesión|Por proyecto|Paquetes|Aún no lo sé")}
+ ]},
+ {t:"Canales y alcance", s:"Dónde te van a encontrar y comprar.", f:[
+  {id:"canales", type:"check", l:"¿Dónde quieres vender?", req:1, o:opt("Instagram|TikTok|Facebook|WhatsApp|Página web|Mercado Libre / marketplace|Local físico|Ferias|Apps de delivery|Venta a empresas|Puerta a puerta / referidos")},
+  {id:"alcance", type:"radio", l:"Alcance inicial", req:1, o:opt("Mi comuna|Mi ciudad|Mi región|Todo Chile|Internacional")},
+  {id:"redes", type:"textarea", l:"Redes o web que ya tengas (links)", ph:"Ej: instagram.com/dulceraiz, 230 seguidores"}
+ ]},
+ {t:"Tus recursos", s:"Con qué cuentas hoy. Así el plan es realista para ti.", f:[
+  {row:[
+   {id:"capital", type:"select", l:"Capital disponible para partir", req:1, o:opt("Menos de $300.000|$300.000 a $1.000.000|$1.000.000 a $3.000.000|$3.000.000 a $10.000.000|Más de $10.000.000|Aún no lo sé")},
+   {id:"horas", type:"select", l:"Horas a la semana que puedes dedicarle", req:1, o:opt("Menos de 5|5 a 10|10 a 20|20 a 40|Jornada completa")}]},
+  {id:"equipo", type:"radio", l:"¿Con quién emprendes?", o:opt("Solo/a|Con socio/a|Con familia|Con un equipo")},
+  {id:"habilidades", type:"check", l:"¿En qué eres bueno/a? (marca las que apliquen)", o:opt("Ventas|Redes sociales|Diseño|Producción / oficio|Finanzas|Tecnología|Atención al cliente|Organización")},
+  {id:"formal", type:"radio", l:"¿Tienes inicio de actividades o empresa?", o:opt("Sí|En proceso|No todavía")}
+ ]},
+ {t:"Tus objetivos", s:"Qué quieres lograr y qué esperas del informe.", f:[
+  {id:"meta6", type:"textarea", l:"¿Qué te gustaría haber logrado en 6 meses?", req:1, ph:"Ej: Vender 40 tortas al mes y dejar mi trabajo part-time."},
+  {id:"ingreso", type:"select", l:"Ingreso mensual que te gustaría generar con esto", o:opt("Un ingreso extra (menos de $300.000)|$300.000 a $800.000|$800.000 a $1.500.000|$1.500.000 a $3.000.000|Más de $3.000.000")},
+  {id:"duda", type:"textarea", l:"¿Cuál es tu mayor duda o miedo hoy?", req:1, ph:"Ej: No sé si la gente pagaría ese precio."},
+  {id:"responder", type:"textarea", l:"Si el informe respondiera una sola pregunta, ¿cuál sería?", ph:"Ej: ¿Por dónde empiezo a vender esta semana?"}
+ ]},
+ {t:"Tu marca", s:"Nombre, logo y estilo visual.", plans:["marca","total"], tag:"Marca y Total", f:[
+  {id:"tiene_nombre", type:"radio", l:"Sobre el nombre", req:1, o:opt("Ya tengo nombre y lo mantengo|Tengo nombre pero acepto propuestas|No tengo nombre")},
+  {id:"nombres", type:"textarea", l:"Nombres que te gustan o ideas de palabras", ph:"Ej: algo con 'raíz', 'nativo' o en mapudungun"},
+  {id:"palabras", type:"text", l:"3 palabras que describan tu marca", req:1, ph:"Ej: natural, cercana, rica"},
+  {id:"personalidad", type:"check", l:"Personalidad de la marca", o:opt("Cercana|Premium|Divertida|Seria|Natural|Tecnológica|Artesanal|Juvenil|Elegante|Rebelde|Minimalista|Cálida")},
+  {id:"trato", type:"radio", l:"¿Cómo le hablas a tu cliente?", o:opt("De tú, cercano|De usted, formal|Me da lo mismo")},
+  {row:[
+   {id:"colores", type:"text", l:"Colores que te gustan", ph:"Ej: verdes, tierra, crema"},
+   {id:"evitar", type:"text", l:"Colores que NO quieres", ph:"Ej: rosado, negro"}]},
+  {id:"logo", type:"check", l:"Estilo de logo que te atrae", o:opt("Solo letras|Ícono + nombre|Ilustrado|Emblema / sello|Minimalista|Que ustedes propongan")},
+  {id:"marcas_ref", type:"textarea", l:"Marcas cuyo estilo visual te gusta (de cualquier rubro)", ph:"Ej: Patagonia, Starbucks, @tiendalocal"},
+  {id:"slogan", type:"textarea", l:"¿Qué quieres que la gente sienta o recuerde de tu marca?", ph:"Ej: Que se puede comer rico y sano sin culpa."}
+ ]},
+ {t:"Finanzas", s:"Para el análisis financiero básico. Aproximados sirven.", plans:["total"], tag:"Total", f:[
+  {id:"inversion", type:"textarea", l:"¿En qué necesitas invertir para partir y cuánto aprox.?", req:1, ph:"Ej: Horno $400.000, envases $80.000, logo y fotos $150.000"},
+  {id:"fijos", type:"textarea", l:"Gastos fijos mensuales estimados", ph:"Ej: Arriendo cocina $150.000, internet $20.000, publicidad $50.000"},
+  {row:[
+   {id:"ventas_mes", type:"text", l:"¿Cuántas ventas al mes esperas al inicio?", req:1, ph:"Ej: 25 tortas"},
+   {id:"recuperar", type:"select", l:"¿En cuánto tiempo quieres recuperar la inversión?", o:opt("Menos de 3 meses|3 a 6 meses|6 a 12 meses|Más de 1 año|No lo sé")}]},
+  {id:"financiamiento", type:"check", l:"¿Cómo lo financiarás?", o:opt("Ahorros propios|Socios|Familia|Crédito|Fondos concursables (Sercotec, Corfo u otros)|Aún no lo sé")}
+ ]},
+ {t:"Lanzamiento", s:"Cuándo y cómo quieres salir al mercado.", plans:["total"], tag:"Total", f:[
+  {row:[
+   {id:"fecha", type:"date", l:"Fecha en que te gustaría lanzar"},
+   {id:"mkt", type:"select", l:"Presupuesto mensual para publicidad", req:1, o:opt("$0, solo orgánico|Menos de $50.000|$50.000 a $150.000|$150.000 a $400.000|Más de $400.000")}]},
+  {id:"tiene", type:"check", l:"¿Qué tienes listo hoy?", o:opt("Producto o servicio probado|Proveedores|Fotos del producto|Redes sociales|Página web|Medios de pago|Nada aún")},
+  {id:"lanz", type:"textarea", l:"¿Cómo te imaginas el lanzamiento?", ph:"Ej: Partir con amigos y vecinos, luego Instagram y una feria en diciembre."}
+ ]},
+ {t:"Para terminar", s:"Cualquier cosa que nos ayude a entenderte mejor.", f:[
+  {id:"links", type:"textarea", l:"Links a fotos, documentos o referencias", h:"Puedes compartir una carpeta de Google Drive o enviarnos los archivos por WhatsApp después.", ph:"Ej: drive.google.com/…"},
+  {id:"comentarios", type:"textarea", l:"¿Algo más que debamos saber?", ph:"Ej: Tengo celiaquía en la familia y por eso nació la idea."},
+  {id:"consent", type:"consent", l:"Acepto que Impulsa Ideas use esta información solo para preparar mi informe y contactarme sobre él.", req:1}
+ ]}
+];
+
+const form = document.getElementById("form");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ALL = [];
+
+function fieldHTML(x){
+  ALL.push(x);
+  const r = x.req ? '<span class="req">*</span>' : '';
+  const hint = x.h ? `<div class="hint">${esc(x.h)}</div>` : '';
+  const err = `<div class="errmsg">${x.type==="consent"?"Debes aceptar para continuar.":"Completa este campo."}</div>`;
+  if(x.type==="plan"){
+    return `<div class="f" data-f="${x.id}"><div class="lbl">${esc(x.l)}${r}</div><div class="plans" role="radiogroup">${PLANS.map(p=>
+      `<label class="plan"><input type="radio" name="plan" id="plan_${p.v}" value="${p.v}"><span class="ck"></span><span class="pn">${p.n}</span><span class="pp">${p.p}</span><span class="pd">${p.d}</span></label>`).join("")}</div>${err}</div>`;
+  }
+  if(x.type==="radio"||x.type==="check"){
+    const t = x.type==="radio"?"radio":"checkbox";
+    return `<div class="f" data-f="${x.id}"><div class="lbl" id="l_${x.id}">${esc(x.l)}${r}</div>${hint}<div class="chips" role="group" aria-labelledby="l_${x.id}">${x.o.map((o,i)=>
+      `<label class="chip"><input type="${t}" name="${x.id}" id="${x.id}_${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>${err}</div>`;
+  }
+  if(x.type==="consent"){
+    return `<div class="f" data-f="${x.id}"><label class="consent"><input type="checkbox" id="${x.id}" name="${x.id}" value="Sí"><span>${esc(x.l)}${r}</span></label>${err}</div>`;
+  }
+  let ctl;
+  if(x.type==="textarea") ctl = `<textarea id="${x.id}" name="${x.id}" placeholder="${esc(x.ph||"")}"></textarea>`;
+  else if(x.type==="select") ctl = `<select id="${x.id}" name="${x.id}"><option value="">Elige una opción</option>${x.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+  else ctl = `<input type="${x.type}" id="${x.id}" name="${x.id}" placeholder="${esc(x.ph||"")}"${x.type==="email"?' autocomplete="email"':x.type==="tel"?' autocomplete="tel"':x.id==="nombre"?' autocomplete="name"':''}>`;
+  return `<div class="f" data-f="${x.id}"><label for="${x.id}">${esc(x.l)}${r}</label>${hint}${ctl}${err}</div>`;
+}
+
+let n = 0;
+form.innerHTML = SECTIONS.map((s,i)=>{
+  const body = s.f.map(x => x.row ? `<div class="row">${x.row.map(y=>{y.sec=i;return fieldHTML(y)}).join("")}</div>` : (x.sec=i, fieldHTML(x))).join("");
+  return `<section class="sec" data-sec="${i}"${s.plans?` data-plans="${s.plans.join(" ")}"`:""}>
+    <div class="sec-h"><span class="num" data-num></span><h2>${esc(s.t)}${s.tag?`<span class="tag">${esc(s.tag)}</span>`:""}</h2><p>${esc(s.s)}</p></div>${body}</section>`;
+}).join("") + `<div class="actions"><button type="submit" class="primary">Revisar y enviar</button><span class="saved" id="saved" role="status"></span></div><p class="errsum" id="errsum" hidden></p>`;
+
+const plan = () => (form.querySelector('input[name=plan]:checked')||{}).value || "";
+const secVisible = i => { const s = SECTIONS[i]; return !s.plans || s.plans.includes(plan()); };
+function val(x){
+  if(x.type==="plan") return plan();
+  if(x.type==="radio") return (form.querySelector(`input[name="${x.id}"]:checked`)||{}).value||"";
+  if(x.type==="check") return [...form.querySelectorAll(`input[name="${x.id}"]:checked`)].map(e=>e.value).join(", ");
+  if(x.type==="consent") return form.querySelector("#"+x.id).checked ? "Sí" : "";
+  return form.querySelector("#"+x.id).value.trim();
+}
+function refresh(){
+  let k = 0;
+  form.querySelectorAll("section.sec").forEach(sec=>{
+    const vis = secVisible(+sec.dataset.sec);
+    sec.hidden = !vis;
+    if(vis) sec.querySelector("[data-num]").textContent = String(++k).padStart(2,"0");
+  });
+  const req = ALL.filter(x=>x.req && secVisible(x.sec));
+  const ok = req.filter(x=>val(x)).length;
+  const p = req.length ? Math.round(ok/req.length*100) : 0;
+  document.getElementById("fill").style.width = p+"%";
+  document.getElementById("pct").textContent = p+"%";
+}
+
+/* Borrador en el navegador */
+let KEY = "impulsa_form_v1";
+function save(){
+  const d = {}; ALL.forEach(x=>d[x.id]=val(x));
+  try{ localStorage.setItem(KEY, JSON.stringify(d)); document.getElementById("saved").textContent = "Borrador guardado"; }catch(e){}
+}
+function load(){
+  let d; try{ d = JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+  if(!d) return;
+  ALL.forEach(x=>{
+    const v = d[x.id]; if(!v) return;
+    if(x.type==="plan"||x.type==="radio"){ const e=[...form.querySelectorAll(`input[name="${x.id}"]`)].find(e=>e.value===v); if(e) e.checked=true; }
+    else if(x.type==="check"){ const vs=v.split(", "); form.querySelectorAll(`input[name="${x.id}"]`).forEach(e=>e.checked=vs.includes(e.value)); }
+    else if(x.type==="consent") form.querySelector("#"+x.id).checked = true;
+    else form.querySelector("#"+x.id).value = v;
+  });
+}
+let tm;
+form.addEventListener("input", e=>{
+  const f = e.target.closest(".f"); if(f) f.classList.remove("bad");
+  refresh(); clearTimeout(tm); tm = setTimeout(save, 400);
+});
+
+function summary(){
+  const p = PLANS.find(q=>q.v===plan());
+  let out = `FORMULARIO IMPULSA IDEAS\nPlan: ${p?p.n+" ("+p.p+")":"-"}\n`;
+  SECTIONS.forEach((s,i)=>{
+    if(!secVisible(i)) return;
+    const lines = [];
+    s.f.flatMap(x=>x.row||[x]).forEach(x=>{
+      if(x.type==="plan"||x.type==="consent") return;
+      const v = val(x); if(v) lines.push(`• ${x.l}: ${v}`);
+    });
+    if(lines.length) out += `\n== ${s.t.toUpperCase()} ==\n` + lines.join("\n") + "\n";
+  });
+  out += `\nConsentimiento: ${val(ALL.find(x=>x.id==="consent"))||"No"}`;
+  return out;
+}
+
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  let first = null, miss = 0;
+  ALL.forEach(x=>{
+    const f = form.querySelector(`[data-f="${x.id}"]`);
+    const bad = !!(x.req && secVisible(x.sec) && !val(x));
+    f.classList.toggle("bad", bad);
+    if(bad){ miss++; first = first || f; }
+  });
+  const es = document.getElementById("errsum");
+  if(miss){
+    es.hidden = false; es.textContent = `Faltan ${miss} ${miss===1?"respuesta obligatoria":"respuestas obligatorias"}. Están marcadas en rojo.`;
+    first.scrollIntoView({behavior:"smooth", block:"center"});
+    const c = first.querySelector("input,select,textarea"); if(c) c.focus({preventScroll:true});
+    return;
+  }
+  es.hidden = true;
+  const txt = summary();
+  document.getElementById("out").textContent = txt;
+  document.getElementById("wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(txt);
+  document.getElementById("contact").innerHTML = `También puedes enviarlas a <b>${esc(EMAIL)}</b>${WHATSAPP?` o al WhatsApp <b>+${esc(WHATSAPP)}</b>`:""}.`;
+  const d = document.getElementById("done"); d.hidden = false;
+  d.scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+document.getElementById("copy").addEventListener("click", ()=>{
+  const txt = document.getElementById("out").textContent, m = document.getElementById("copymsg");
+  const fallback = ()=>{ const r=document.createRange(); r.selectNodeContents(document.getElementById("out")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent="Texto seleccionado: cópialo con tu teclado."; };
+  try{ navigator.clipboard.writeText(txt).then(()=>m.textContent="Copiado", fallback); }catch(e){ fallback(); }
+});
+
+let checkingOrder = false;
+const paymentGate = document.getElementById("payment-gate");
+const paymentGateMessage = document.getElementById("payment-gate-message");
+const retryVerification = document.getElementById("retry-verification");
+
+async function authorizePaidOrder(){
+  if(checkingOrder) return;
+  checkingOrder = true;
+  retryVerification.hidden = true;
+  const orderRef = new URLSearchParams(location.search).get("order");
+  if(!orderRef || !/^impulsa-(primer|marca|total)-[a-f0-9-]{36}$/i.test(orderRef)){
+    paymentGateMessage.textContent = "No encontramos una referencia de compra válida. Vuelve a la página de planes o contáctanos.";
+    checkingOrder = false;
+    return;
+  }
+
+  for(let attempt=0; attempt<20; attempt++){
+    try{
+      const response = await fetch(`/api/orders/${encodeURIComponent(orderRef)}/status`, {cache:"no-store"});
+      if(response.status === 404){
+        paymentGateMessage.textContent = "No encontramos esa orden. Verifica el enlace de retorno o contáctanos.";
+        checkingOrder = false;
+        return;
+      }
+      if(response.ok){
+        const data = await response.json();
+        if(data.authorized && ["primer","marca","total"].includes(data.planKey)){
+          KEY = `impulsa_form_v1_${orderRef}`;
+          load();
+          const paidPlan = form.querySelector(`input[name="plan"][value="${data.planKey}"]`);
+          if(paidPlan){
+            paidPlan.checked = true;
+            form.querySelectorAll('input[name="plan"]').forEach(input => input.disabled = true);
+          }
+          paymentGate.hidden = true;
+          form.hidden = false;
+          document.getElementById("progress-bar").hidden = false;
+          refresh();
+          checkingOrder = false;
+          return;
+        }
+      }
+    }catch(error){ /* Reintenta durante la espera de la notificación */ }
+    paymentGateMessage.textContent = "Pago recibido. Esperamos la confirmación segura del backend; comprobando de nuevo…";
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  }
+  paymentGateMessage.textContent = "Aún no recibimos confirmación del pago. Espera un momento y vuelve a comprobar; no repitas el pago.";
+  retryVerification.hidden = false;
+  checkingOrder = false;
+}
+
+retryVerification.addEventListener("click", authorizePaidOrder);
+authorizePaidOrder();
+</script>
+
+</body></html>

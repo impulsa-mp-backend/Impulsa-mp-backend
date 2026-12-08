@@ -1,0 +1,11 @@
+{
+  "name": "impulsa-ideas-checkout-pro-test",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Backend Node.js de prueba con Mercado Pago Checkout Pro y MongoDB Atlas",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "mongoose": "^8.19.0"
+  }
+}

@@ -1,0 +1,37 @@
+IMPULSA IDEAS — MODELO Y WEBHOOK (SANDBOX)
+
+Qué se integró
+- models/Order.js guarda pedido, snapshot del plan, referencia externa y estado del pago.
+- services/mercadopago.js crea la orden antes de la preferencia, consulta pagos con el Access Token privado y agrega la referencia a la URL de retorno exitosa.
+- routes/mercadopagoWebhook.js valida la firma HMAC, consulta el pago a Mercado Pago y libera fulfillmentStatus solo si estado, referencia, monto y moneda coinciden.
+- server.js expone POST /webhooks/mercadopago, conecta MongoDB y GET /api/orders/:reference/status, que solo autoriza órdenes pagadas y desbloqueadas.
+- formulario.html usa la referencia del retorno (no el parámetro plan de la URL), consulta ese endpoint y muestra los campos solo con autorización; el borrador local queda aislado por referencia de orden.
+- Esta versión permanece en modo prueba. Checkout Pro puede usar APP_USR- en credenciales de prueba; confirma que el selector de Mercado Pago esté en Prueba. El backend solo redirige a sandbox_init_point.
+
+Variables necesarias
+- MONGODB_URI: cadena de conexión de MongoDB Atlas con base impulsa_ideas.
+- MP_ACCESS_TOKEN: Access Token copiado desde el entorno Prueba de Mercado Pago. El prefijo APP_USR- por sí solo no distingue prueba y producción.
+- MP_WEBHOOK_SECRET: secreto de Webhooks de la aplicación Mercado Pago.
+- PUBLIC_BASE_URL: opcional. En Render se detecta RENDER_EXTERNAL_URL automáticamente.
+- MP_WEBHOOK_URL: opcional. Si no se indica y el servidor tiene URL HTTPS pública, se usa /webhooks/mercadopago automáticamente.
+
+Local
+1. Instala Node.js 18+.
+2. Ejecuta npm install.
+3. Copia .env.example a .env y completa MONGODB_URI, MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET.
+4. Ejecuta npm start y abre http://localhost:3000.
+
+Render
+1. Sube el contenido de esta carpeta a un repositorio y crea un Web Service con Build Command npm install y Start Command npm start.
+2. En Environment, agrega MONGODB_URI, MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET. Copia el token desde el selector Prueba de Mercado Pago; no subas el archivo .env al repositorio.
+3. El backend deriva el endpoint webhook de RENDER_EXTERNAL_URL. También puedes fijar MP_WEBHOOK_URL a https://<servicio>.onrender.com/webhooks/mercadopago.
+4. En Mercado Pago > Tu integración > Webhooks, configura el evento Payments para la URL HTTPS del servicio.
+5. Revisa GET /health. Debe informar database_connected, token_configured y webhook_secret_configured como true.
+
+Pruebas
+- Los pagos TEST no necesariamente disparan notificaciones reales. Usa la opción Simular notificación en el panel de Mercado Pago para comprobar entrega y firma.
+- Las simulaciones con IDs que no correspondan a un pago real se reconocen y se ignoran; no liberan ninguna orden.
+- No se debe confiar en la URL de retorno para considerar un pago aprobado.
+
+Importante
+El backend permanece en modo prueba: exige copiar el token desde el selector Prueba y solo acepta la URL sandbox_init_point, sin fallback a init_point. Como Checkout Pro puede usar APP_USR- en prueba y producción, el prefijo no sirve para distinguir entornos. El gate del formulario tampoco es una barrera de seguridad completa porque el frontend es estático. Las respuestas aún se preparan para WhatsApp/copia y no se guardan en el backend; antes de vender, implementa un endpoint que vuelva a verificar la orden pagada y guarde la respuesta, además de revisar reembolsos y contracargos.
