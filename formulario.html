@@ -111,6 +111,11 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-
     <button type="button" class="ghost" id="retry-verification" hidden>Volver a comprobar</button>
   </div>
 
+  <div class="done" id="payment-success" role="status" hidden>
+    <h3>¡Pago exitoso!</h3>
+    <p class="contact">Mercado Pago confirmó tu pago. Completa el formulario para continuar.</p>
+  </div>
+
   <div class="bar" id="progress-bar" hidden><div class="bar-in"><span>Avance</span><div class="track"><div class="fill" id="fill"></div></div><span class="pct" id="pct">0%</span></div></div>
 
   <form id="form" novalidate hidden></form>
@@ -378,6 +383,8 @@ let checkingOrder = false;
 const paymentGate = document.getElementById("payment-gate");
 const paymentGateMessage = document.getElementById("payment-gate-message");
 const retryVerification = document.getElementById("retry-verification");
+const paymentSuccess = document.getElementById("payment-success");
+const returnedFromApprovedCheckout = new URLSearchParams(location.search).get("resultado") === "pago_exitoso";
 
 async function authorizePaidOrder(){
   if(checkingOrder) return;
@@ -409,6 +416,7 @@ async function authorizePaidOrder(){
             form.querySelectorAll('input[name="plan"]').forEach(input => input.disabled = true);
           }
           paymentGate.hidden = true;
+          paymentSuccess.hidden = !returnedFromApprovedCheckout;
           form.hidden = false;
           document.getElementById("progress-bar").hidden = false;
           refresh();

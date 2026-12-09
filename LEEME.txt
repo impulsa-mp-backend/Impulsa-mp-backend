@@ -1,0 +1,2 @@
+Reemplaza formulario.html en la raíz del repositorio y services/mercadopago.js en la carpeta services. Haz Commit changes y luego en Render selecciona Manual Deploy > Deploy latest commit.
+El aviso ¡Pago exitoso! solo se muestra después de que el backend confirme la orden pagada; el formulario permanece bloqueado hasta entonces.
