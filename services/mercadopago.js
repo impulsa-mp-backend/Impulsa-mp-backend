@@ -46,7 +46,7 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
     items: [{ id: planKey, title: plan.name, quantity: 1, unit_price: plan.amount, currency_id: 'CLP' }],
     external_reference: externalReference,
     back_urls: {
-      success: `${publicBaseUrl}/formulario.html?plan=${encodeURIComponent(planKey)}&order=${encodeURIComponent(externalReference)}`,
+      success: `${publicBaseUrl}/formulario.html?resultado=pago_exitoso&plan=${encodeURIComponent(planKey)}&order=${encodeURIComponent(externalReference)}`,
       failure: `${publicBaseUrl}/index.html#planes`,
       pending: `${publicBaseUrl}/index.html#planes`,
     },
