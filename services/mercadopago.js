@@ -81,6 +81,21 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       error.statusCode = 502;
       throw error;
     }
+    const safeHost = (value) => {
+      try { return new URL(value).hostname; } catch { return null; }
+    };
+    console.info('Mercado Pago preference created:', JSON.stringify({
+      preference_id: String(data.id),
+      collector_id: data.collector_id || null,
+      checkout_host: safeHost(checkoutUrl),
+      init_point_host: safeHost(data.init_point),
+      sandbox_init_point_host: safeHost(data.sandbox_init_point),
+      back_urls: Object.fromEntries(Object.entries(preference.back_urls).map(([key, value]) => [key, safeHost(value)])),
+      notification_url_host: safeHost(preference.notification_url),
+      auto_return: preference.auto_return,
+      item: { id: planKey, currency_id: 'CLP', unit_price: plan.amount },
+      external_reference: externalReference,
+    }));
     await Order.updateOne({ _id: order._id }, { $set: { 'checkout.preferenceId': String(data.id) } });
     return { checkout_url: checkoutUrl, preference_id: data.id };
   } catch (error) {
