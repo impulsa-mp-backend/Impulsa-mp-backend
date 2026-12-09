@@ -66,11 +66,6 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       body: JSON.stringify(preference),
     });
     const data = await response.json().catch(() => ({}));
-    console.log({
-      preferenceId: data.id,
-      init_point: data.init_point,
-      sandbox_init_point: data.sandbox_init_point,
-    });
     if (!response.ok) {
       console.error('Mercado Pago preference error:', response.status, data.message || data.error || 'unknown');
       await Order.deleteOne({ _id: order._id });
@@ -78,6 +73,11 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       error.statusCode = 502;
       throw error;
     }
+    console.log('MP preference id:', data.id);
+    console.log('MP init_point:', data.init_point);
+    console.log('MP sandbox_init_point:', data.sandbox_init_point);
+    console.log('MP success back_url:', preference.back_urls.success);
+    console.log('MP notification_url:', preference.notification_url);
     // Nunca usar init_point en este backend de pruebas: exige la URL sandbox.
     const checkoutUrl = data.sandbox_init_point;
     if (!data.id || !checkoutUrl) {
@@ -86,28 +86,13 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       error.statusCode = 502;
       throw error;
     }
-    const safeUrl = (value) => {
-      try {
-        const url = new URL(value);
-        const queryKeys = [...url.searchParams.keys()];
-        return `${url.origin}${url.pathname}${queryKeys.length ? `?keys=${queryKeys.join(',')}` : ''}${url.hash}`;
-      } catch { return null; }
-    };
-    console.info('Mercado Pago preference created:', JSON.stringify({
-      preference_id: String(data.id),
-      collector_id: data.collector_id || null,
-      public_base_url: safeUrl(publicBaseUrl),
-      checkout_url: safeUrl(checkoutUrl),
-      init_point: safeUrl(data.init_point),
-      sandbox_init_point: safeUrl(data.sandbox_init_point),
-      back_urls: Object.fromEntries(Object.entries(preference.back_urls).map(([key, value]) => [key, safeUrl(value)])),
-      notification_url: safeUrl(preference.notification_url),
-      auto_return: preference.auto_return,
-      item: { id: planKey, currency_id: 'CLP', unit_price: plan.amount },
-      external_reference: externalReference,
-    }));
     await Order.updateOne({ _id: order._id }, { $set: { 'checkout.preferenceId': String(data.id) } });
-    return { checkout_url: checkoutUrl, preference_id: data.id };
+    return {
+      preference_id: data.id,
+      checkout_url: checkoutUrl,
+      init_point: data.init_point,
+      sandbox_init_point: data.sandbox_init_point,
+    };
   } catch (error) {
     if (!error.statusCode) {
       await Order.deleteOne({ _id: order._id }).catch(() => {});
