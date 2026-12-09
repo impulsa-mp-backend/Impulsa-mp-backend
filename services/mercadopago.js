@@ -66,6 +66,11 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       body: JSON.stringify(preference),
     });
     const data = await response.json().catch(() => ({}));
+    console.log({
+      preferenceId: data.id,
+      init_point: data.init_point,
+      sandbox_init_point: data.sandbox_init_point,
+    });
     if (!response.ok) {
       console.error('Mercado Pago preference error:', response.status, data.message || data.error || 'unknown');
       await Order.deleteOne({ _id: order._id });
