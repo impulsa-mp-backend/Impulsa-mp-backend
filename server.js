@@ -104,7 +104,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && checkout) {
     try {
       const result = await createCheckoutPreference(checkout[1], PUBLIC_BASE_URL);
-      return send(res, 201, result);
+      return send(res, 201, {
+        preference_id: result.preference_id,
+        checkout_url: result.checkout_url,
+      });
     } catch (error) {
       console.error('No se pudo crear el checkout:', error.message);
       return send(res, error.statusCode || 500, { error: error.message || 'Error al crear el checkout.' });
