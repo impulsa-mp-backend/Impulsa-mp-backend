@@ -24,7 +24,19 @@ const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const MONGODB_URI = (process.env.MONGODB_URI || '').trim();
+const APP_ENV = (process.env.APP_ENV || '').trim().toLowerCase();
+const NODE_ENV = (process.env.NODE_ENV || '').trim().toLowerCase();
+const testGateRequested = (process.env.PAYMENT_GATE_TEST_BYPASS || '').trim().toLowerCase() === 'true';
+const PAYMENT_GATE_TEST_BYPASS = testGateRequested && APP_ENV === 'staging' && NODE_ENV === 'staging';
 const Order = require('./models/Order');
+
+if (testGateRequested && !PAYMENT_GATE_TEST_BYPASS) {
+  console.error('Refusing PAYMENT_GATE_TEST_BYPASS: both APP_ENV and NODE_ENV must be staging.');
+  process.exit(1);
+}
+if (PAYMENT_GATE_TEST_BYPASS) {
+  console.warn('TEST ONLY: staging form gate bypass is enabled; do not use production data or service.');
+}
 
 const configuredToken = (process.env.MP_ACCESS_TOKEN || '').trim();
 if (configuredToken && !configuredToken.startsWith('TEST-') && !configuredToken.startsWith('APP_USR-')) {
@@ -78,6 +90,7 @@ const server = http.createServer(async (req, res) => {
       database_connected: mongoose.connection.readyState === 1,
       token_configured: Boolean(process.env.MP_ACCESS_TOKEN),
       webhook_secret_configured: Boolean(process.env.MP_WEBHOOK_SECRET),
+      payment_gate_mode: PAYMENT_GATE_TEST_BYPASS ? 'staging_test_bypass' : 'webhook_required',
     });
   }
   if (req.method === 'POST' && url.pathname === '/webhooks/mercadopago') {
@@ -92,7 +105,7 @@ const server = http.createServer(async (req, res) => {
         .lean();
       if (!order) return send(res, 404, { error: 'Orden no encontrada.' });
       return send(res, 200, {
-        authorized: order.status === 'paid' && order.fulfillmentStatus === 'unlocked',
+        authorized: PAYMENT_GATE_TEST_BYPASS || (order.status === 'paid' && order.fulfillmentStatus === 'unlocked'),
         planKey: order.plan.key,
       });
     } catch (error) {
