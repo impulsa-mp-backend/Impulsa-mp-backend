@@ -81,17 +81,22 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       error.statusCode = 502;
       throw error;
     }
-    const safeHost = (value) => {
-      try { return new URL(value).hostname; } catch { return null; }
+    const safeUrl = (value) => {
+      try {
+        const url = new URL(value);
+        const queryKeys = [...url.searchParams.keys()];
+        return `${url.origin}${url.pathname}${queryKeys.length ? `?keys=${queryKeys.join(',')}` : ''}${url.hash}`;
+      } catch { return null; }
     };
     console.info('Mercado Pago preference created:', JSON.stringify({
       preference_id: String(data.id),
       collector_id: data.collector_id || null,
-      checkout_host: safeHost(checkoutUrl),
-      init_point_host: safeHost(data.init_point),
-      sandbox_init_point_host: safeHost(data.sandbox_init_point),
-      back_urls: Object.fromEntries(Object.entries(preference.back_urls).map(([key, value]) => [key, safeHost(value)])),
-      notification_url_host: safeHost(preference.notification_url),
+      public_base_url: safeUrl(publicBaseUrl),
+      checkout_url: safeUrl(checkoutUrl),
+      init_point: safeUrl(data.init_point),
+      sandbox_init_point: safeUrl(data.sandbox_init_point),
+      back_urls: Object.fromEntries(Object.entries(preference.back_urls).map(([key, value]) => [key, safeUrl(value)])),
+      notification_url: safeUrl(preference.notification_url),
       auto_return: preference.auto_return,
       item: { id: planKey, currency_id: 'CLP', unit_price: plan.amount },
       external_reference: externalReference,
