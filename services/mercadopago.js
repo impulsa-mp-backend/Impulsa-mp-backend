@@ -104,12 +104,35 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
 }
 
 async function getPayment(paymentId) {
+  console.log('MP GET payment request:', { paymentId });
   const response = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
     headers: { Authorization: `Bearer ${requireAccessToken()}` },
   });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`Consulta de pago Mercado Pago falló: HTTP ${response.status}`);
-  return response.json();
+  console.log('MP GET payment HTTP:', {
+    status: response.status,
+    requestId: response.headers.get('x-request-id'),
+  });
+  const payment = await response.json().catch(() => null);
+  if (response.status === 404) {
+    console.warn('MP GET payment: payment not found yet.', { paymentId });
+    return null;
+  }
+  if (!response.ok) {
+    console.error('MP GET payment error:', {
+      status: response.status,
+      error: payment?.error,
+      message: payment?.message,
+    });
+    throw new Error(`Consulta de pago Mercado Pago falló: HTTP ${response.status}`);
+  }
+  console.log('MP GET payment result:', {
+    id: payment?.id,
+    status: payment?.status,
+    external_reference: payment?.external_reference,
+    transaction_amount: payment?.transaction_amount,
+    currency_id: payment?.currency_id,
+  });
+  return payment;
 }
 
 module.exports = { createCheckoutPreference, getPayment };
