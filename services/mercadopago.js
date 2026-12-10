@@ -56,6 +56,11 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
   if (webhookUrl) preference.notification_url = webhookUrl;
 
   try {
+    console.log('MP POST preference request:', {
+      method: 'POST',
+      endpoint: 'https://api.mercadopago.com/checkout/preferences',
+      body: preference,
+    });
     const response = await fetch('https://api.mercadopago.com/checkout/preferences', {
       method: 'POST',
       headers: {
@@ -66,6 +71,15 @@ async function createCheckoutPreference(planKey, publicBaseUrl) {
       body: JSON.stringify(preference),
     });
     const data = await response.json().catch(() => ({}));
+    console.log('MP POST preference response:', {
+      httpStatus: response.status,
+      requestId: response.headers.get('x-request-id'),
+      preferenceId: data.id,
+      providerStatus: data.status,
+      init_point: data.init_point,
+      sandbox_init_point: data.sandbox_init_point,
+      error: response.ok ? undefined : { code: data.error, message: data.message },
+    });
     if (!response.ok) {
       console.error('Mercado Pago preference error:', response.status, data.message || data.error || 'unknown');
       await Order.deleteOne({ _id: order._id });
